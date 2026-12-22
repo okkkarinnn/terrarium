@@ -1,0 +1,526 @@
+/*
+ * Отступы кратны 8px (0.5rem). Размеры текста только из шкалы ниже.
+ * Кнопки двух видов: .btn (контур) и .btn--main (заливка цветом мха).
+ */
+/* Шрифты лежат в проекте: кириллица и латиница отдельно */
+@font-face { font-family: "Golos Text"; font-weight: 400 500; font-display: swap; src: url("../assets/fonts/golos-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Golos Text"; font-weight: 400 500; font-display: swap; src: url("../assets/fonts/golos-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Yanone Kaffeesatz"; font-weight: 600; font-display: swap; src: url("../assets/fonts/yanone-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Yanone Kaffeesatz"; font-weight: 600; font-display: swap; src: url("../assets/fonts/yanone-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  color-scheme: light;
+  --day: #c6dcd3;
+  --bg: var(--day);   /* меняется из js/scene.js вместе со временем суток */
+  --ink: #17352a;
+  --night-ink: #e6f1e4;
+  --panel: #eaf4ee;   /* поверхность панелей: меняется ночью, см. .is-dark */
+  --panel-ink: #17352a;
+  --panel-soft: #cfe2d8;
+  --act: #1f5c43;     /* переключатель языка */
+  --act-ink: #f3fbf6;
+  --moss: #3f6a2b;    /* основная кнопка */
+  --moss-over: #345a22;
+  --moss-ink: #f6fbf0;
+  --radius: 0.5rem;
+  --dock: 0rem;       /* место под панель опытов: есть только в финале, см. .is-finale */
+  --dock-size: 5.5rem;
+  --edge: 5rem;
+  /* вырез и системная полоса iPhone */
+  --head: env(safe-area-inset-top, 0px);
+  --foot: env(safe-area-inset-bottom, 0px);
+  --left: max(var(--edge), env(safe-area-inset-left, 0px) + 0.5rem);
+  --right: max(var(--edge), env(safe-area-inset-right, 0px) + 0.5rem);
+
+  --display: "Yanone Kaffeesatz", "Arial Narrow", sans-serif; /* заголовки */
+  --text: "Golos Text", system-ui, sans-serif;                /* всё остальное */
+  --t1: 0.875rem;
+  --t2: 1rem;
+  --t3: 1.125rem;
+  --d1: 1.5rem;
+  --d2: 2rem;
+  --d3: 2.5rem;
+  --d4: 3.5rem;
+  --d5: 5rem;
+  --d6: 7.5rem;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { background: var(--bg); }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--t3)/1.5 var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3 { font: 600 var(--d5)/0.9 var(--display); text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* ---------- кнопки ---------- */
+.btn {
+  min-height: 2.75rem; /* 44px: удобно пальцу */
+  padding: 0 1rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  background: var(--under, var(--bg)); /* цвет того, что под кнопкой: виден только контур */
+  color: var(--panel-ink);
+  font: 500 var(--t2)/1.2 var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn--main { border-color: transparent; background: var(--moss); color: var(--moss-ink); }
+.btn--icon { width: 2.75rem; padding: 0; display: grid; place-items: center; }
+.btn[hidden] { display: none; }
+.btn:is([aria-pressed="true"], [aria-expanded="true"]) { background: color-mix(in srgb, var(--under, var(--bg)), var(--shade) 16%); }
+.btn--main[aria-pressed="true"] { background: var(--moss-over); }
+@media (hover: hover) {
+  .btn:hover { background: color-mix(in srgb, var(--under, var(--bg)), var(--shade) 10%); }
+  .btn--main:hover { background: var(--moss-over); }
+}
+.btn:active { transform: translateY(1px); }
+:focus-visible { outline: 2px solid var(--panel-ink); outline-offset: 2px; }
+:root { --shade: #17352a; }
+
+/* ---------- экран загрузки ---------- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: var(--day); /* цвет первого кадра сцены */
+  color: var(--ink);
+  transition: opacity 0.7s ease-in-out;
+}
+.loader.is-gone { opacity: 0; pointer-events: none; }
+.loader[hidden] { display: none; }
+.loader svg { position: absolute; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
+.ghost { fill: color-mix(in srgb, var(--ink) 4%, transparent); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; opacity: 0.45; }
+.thread { fill: none; stroke: var(--ink); stroke-width: 1.75; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.5s ease-out, opacity 0.4s; }
+.thread-end { fill: var(--day); stroke: var(--ink); stroke-width: 2; opacity: 0; transition: opacity 0.2s 0.35s; }
+.thread-end.is-on { opacity: 1; }
+.loader-name { position: absolute; top: 0; left: 0; font: 600 var(--d3)/1 var(--display); white-space: nowrap; opacity: 0; transition: opacity 0.7s ease-out; }
+.is-named :is(.loader-name, .thread) { opacity: 1; }
+.loader-slow {
+  position: absolute;
+  bottom: calc(var(--foot) + 3rem);
+  left: 1rem;
+  right: 1rem;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  font-size: var(--t2);
+  text-align: center;
+}
+.loader-slow[hidden] { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ghost { animation: ghost 0.9s ease-out both; }
+  @keyframes ghost { from { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader { transition-duration: 0.2s; }
+  .loader-name, .thread, .thread-end { transition: none; }
+}
+
+/* ---------- сцена ---------- */
+/* Высота трека задаёт длину прокрутки, сцена внутри прилипает к экрану. */
+.track { height: 1150vh; height: 1150lvh; }
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh; /* кнопки и подписи стоят по видимому краю */
+  overflow: hidden;
+}
+
+#scene, .leaders, .routes, .chain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Холст не меняет высоту вместе с адресной строкой: она лишь закрывает его низ, а банка стоит на месте. */
+#scene { height: 100vh; height: 100lvh; }
+.leaders, .routes, .chain { z-index: 1; }
+/* Без анимаций шаги сменяются сразу, под коротким затуханием (js/scroll.js) */
+@media (prefers-reduced-motion: reduce) {
+  :is(#scene, .leaders, .routes, .ring, .hero, .caption, .finale) { transition: opacity 0.16s linear; }
+  .is-fading :is(#scene, .leaders, .routes, .ring, .hero, .caption, .finale) { opacity: 0 !important; }
+}
+
+.leaders path { fill: none; stroke: var(--ink); stroke-width: 1.75; }
+.leaders .halo { stroke: var(--bg); stroke-width: 5; } /* светлая кайма, чтобы линия читалась на листьях */
+.leaders circle { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+
+/* ---------- тексты шагов ---------- */
+.hero, .caption, .finale { position: absolute; left: var(--left); }
+.hero h1, .caption h2, .finale h2 { margin-bottom: 1rem; }
+
+.hero { bottom: calc(var(--foot) + 8rem); width: min(34rem, 40vw); }
+.hero h1 { font-size: var(--d6); line-height: 0.85; margin-bottom: 1.5rem; }
+
+.caption { bottom: calc(var(--foot) + 7rem); width: min(23rem, 28vw); opacity: 0; }
+.caption h2 { width: fit-content; }
+
+.finale {
+  bottom: calc(var(--foot) + var(--dock-size) + 2.5rem);
+  width: min(25rem, 32vw);
+  color: var(--panel-ink);
+  visibility: hidden;
+}
+.finale .btn { margin-top: 1.5rem; }
+
+.fail { display: none; }
+
+/* ---------- панели экспоната ---------- */
+.is-dark {
+  --panel: #17303f;
+  --panel-ink: #e6f1e4;
+  --panel-soft: #28495a;
+  --act: #a6f0c6;
+  --act-ink: #0c2119;
+  --moss: #a5cb72;
+  --moss-over: #93b862;
+  --moss-ink: #14210c;
+  --shade: #000;
+}
+.is-finale { --dock: var(--dock-size); }
+
+.tools { transition: opacity 0.5s, visibility 0.5s; }
+:is(.is-loading, .is-intro) .tools { visibility: hidden; opacity: 0; }
+
+/* Тема меняется вместе с небом, а не щелчком */
+.btn { transition: color 0.35s, border-color 0.35s; }
+.btn--main { transition: background-color 0.35s, color 0.35s; }
+.btn:hover, .btn:active { transition-duration: 0.12s; } /* на нажатие отвечаем сразу */
+.dock, .drawer, .lang, .lang button, .finale, .ring { transition: background-color 0.35s, color 0.35s; }
+
+.ui { color: var(--panel-ink); font-size: var(--t2); line-height: 1.5; }
+
+.tools {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--head) + 1.5rem);
+  left: var(--left);
+  right: var(--right);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.count, .step { font-variant-numeric: tabular-nums; }
+
+/* Прогресс и «В начало»: только на телефоне, на широком экране есть схема круга и «Пройти снова» */
+.progress, .step, .to-top { display: none; }
+
+.lang { display: flex; margin-left: auto; padding: 0.1875rem; border-radius: 0.5rem; background: var(--panel-soft); }
+.lang button {
+  position: relative;
+  min-height: 2.375rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 0.3125rem;
+  background: none;
+  color: inherit;
+  font: 500 var(--t2)/1.2 var(--text);
+  cursor: pointer;
+}
+.lang button::after { content: ""; position: absolute; inset: -0.1875rem 0; } /* зона касания 44 px */
+.lang button[aria-pressed="true"] { background: var(--act); color: var(--act-ink); }
+
+.dock {
+  will-change: transform; /* свой слой сразу, а не в первый миг возврата */
+  --under: var(--panel);
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: calc(var(--dock-size) + var(--foot));
+  visibility: hidden;
+  padding: 1rem var(--right) calc(var(--foot) + 1rem) var(--left);
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  background: var(--panel);
+}
+.balance { flex: none; width: 20rem; }
+.balance p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; line-height: 1.25; }
+.balance strong { font: 600 var(--d1)/1 var(--display); }
+
+.meter {
+  --stable: #4f9a5b;
+  position: relative;
+  height: 0.5rem;
+  margin-top: 0.5rem;
+  background: linear-gradient(to right, #d9a05b var(--dry), var(--stable) var(--dry) var(--crowded), #c9573a var(--crowded));
+}
+.meter::after {
+  content: "";
+  position: absolute;
+  top: -0.25rem;
+  left: calc(var(--level) * 0.98);
+  width: 0.25rem;
+  height: 1rem;
+  background: var(--panel-ink);
+  outline: 2px solid var(--panel);
+}
+
+.care { display: flex; gap: 0.5rem; margin-left: auto; }
+
+.drawer {
+  --under: var(--panel);
+  position: absolute;
+  z-index: 2;
+  top: 5.5rem;
+  right: var(--right);
+  max-height: calc(100% - 5.5rem - var(--foot) - var(--dock) - 1.5rem);
+  width: min(26rem, 38vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-radius: var(--radius);
+}
+.drawer[hidden] { display: none; }
+.drawer header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1rem 0 1.5rem; }
+.drawer h2 { font-size: var(--d2); }
+.drawer h3 { font-size: var(--d3); }
+.drawer-body { padding: 1rem 1.5rem 1.5rem; overflow-y: auto; overscroll-behavior: contain; }
+.say { margin: 0.5rem 0 1.5rem; font-size: var(--t3); }
+.drawer-body > .say:first-child { margin: 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+.tab.is-seen::after { content: " ✓"; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.foot span { margin-left: 0.5rem; }
+.hint { margin-top: 1rem; }
+
+/* Пока открыта панель, подписи и первый экран уступают ей место. */
+.has-drawer :is(.hero, .caption, .finale, .leaders, .routes, .ring) { display: none; }
+
+.chain:not(.is-on) { display: none; }
+.chain .node { fill: var(--bg); stroke: var(--panel-ink); stroke-width: 2.5; }
+.chain .plate { fill: var(--bg); }
+.chain .name { font: 600 var(--d1)/1 var(--display); text-anchor: middle; fill: var(--panel-ink); }
+
+/* Пути от звена к звену: в рассказе и в «Круговороте» */
+.route .link-halo { fill: none; stroke: var(--bg); stroke-width: 7; }
+.route .link { fill: none; stroke: var(--panel-ink); stroke-width: 2.5; }
+.route .arrow { fill: var(--panel-ink); stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+.route--light .link { stroke: #f7b733; }
+.route--light .arrow { fill: #ffd257; stroke: #6b4a06; stroke-width: 2.5; }
+.route--light .link-halo { stroke: #6b4a06; stroke-width: 5; }
+
+/* Схема круга: достраивается с каждым шагом, в финале рвётся */
+.ring {
+  --torn: #a8321d;
+  position: absolute;
+  z-index: 1;
+  top: 5.5rem;
+  left: calc(var(--edge) - 0.5rem);
+  width: 18.75rem;
+  overflow: visible;
+  color: var(--panel-ink);
+  opacity: 0;
+  pointer-events: none;
+}
+.ring-back { display: none; fill: var(--bg); opacity: 0.85; }
+.arc-line { fill: none; stroke: currentColor; stroke-width: 3; }
+.arc-head { fill: currentColor; }
+.knot { opacity: 0.35; transition: opacity 0.4s; }
+.knot.is-met { opacity: 1; }
+.knot-dot { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.knot.is-met .knot-dot { fill: currentColor; }
+.knot-name { font: 600 var(--d1)/1 var(--display); fill: currentColor; }
+.is-cut .arc, .is-cut .knot { opacity: 0.6; }
+.is-cut .is-torn { opacity: 1; color: var(--torn); }
+.is-cut .knot.is-torn .knot-dot { fill: none; stroke-dasharray: 5 5; }
+.is-cut .knot.is-torn .knot-name { text-decoration: line-through; }
+
+@media (prefers-reduced-motion: reduce) {
+  .knot { transition: none; }
+}
+
+/* ---------- экраны поменьше ---------- */
+@media (max-width: 1199px) {
+  :root { --edge: 3rem; }
+  .hero h1 { font-size: var(--d5); }
+  .caption h2, .finale h2 { font-size: var(--d4); }
+}
+
+/* Телефон в любом положении: прогресс сверху, «В начало» в правом нижнем углу. */
+@media (max-width: 760px), (max-aspect-ratio: 1/1), (max-height: 520px) {
+  .progress {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    top: var(--head);
+    left: 0;
+    right: 0;
+    height: 0.25rem;
+    background: var(--panel-soft);
+  }
+  .progress::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--act);
+    transform: scaleX(var(--done, 0));
+    transform-origin: left;
+  }
+  .step {
+    display: block;
+    position: absolute;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius);
+    background: var(--panel);
+    font-weight: 500;
+    font-size: var(--t1);
+    white-space: nowrap;
+  }
+  .has-drawer .step { display: none; }
+
+  .to-top {
+    --under: var(--panel); /* сплошной фон: читается и на закате, и ночью */
+    position: absolute;
+    z-index: 3;
+    right: var(--right);
+    bottom: calc(var(--foot) + 1rem);
+    min-width: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 calc(var(--dock) * -1); /* в финале встаёт над панелью опытов */
+    transition: opacity 0.3s, visibility 0.3s, translate 0.35s ease-out, color 0.35s, background-color 0.35s, border-color 0.35s;
+    touch-action: manipulation;
+  }
+  .is-ready:not(.has-drawer) .is-under-way .to-top { visibility: visible; opacity: 1; }
+  #again { display: none; } /* «В начало» в углу делает то же самое */
+}
+@media (prefers-reduced-motion: reduce) {
+  .to-top { transition: none; }
+}
+
+/* Узкие и вертикальные экраны: банка сверху, текст снизу. */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  :root { --dock-size: 7rem; --edge: 1.5rem; }
+
+  .hero, .caption, .finale {
+    --corner: calc(2.75rem + 1.5rem); /* кнопка «В начало» и 24px над ней */
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    padding: 4.5rem var(--right) calc(var(--foot) + 1rem + var(--corner)) var(--left);
+    background: linear-gradient(to top, var(--bg) 72%, transparent);
+  }
+  /* у первого экрана подложка проявляется после вступления */
+  .hero { padding-bottom: calc(var(--foot) + 1.5rem); background: none; }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, var(--bg) 72%, transparent);
+    transition: opacity 0.6s;
+  }
+  :is(.is-loading, .is-intro) .hero::before { opacity: 0; }
+  .hero p, .caption p, .finale p { max-width: 34rem; }
+  .hero h1 { font-size: var(--d4); line-height: 0.9; margin-bottom: 1rem; }
+  .caption h2, .finale h2 { font-size: var(--d3); }
+  .finale { padding-bottom: calc(var(--foot) + var(--dock-size) + 1rem + var(--corner)); }
+  .finale #mend { position: absolute; left: var(--left); bottom: calc(var(--foot) + var(--dock-size) + 1rem); margin: 0; } /* в один ряд с «В начало» */
+
+  .ring { top: calc(var(--head) + 4.5rem); left: -1rem; width: 10.5rem; }
+  .ring-back { display: block; }
+  .knot-name { display: none; }
+
+  .tools { top: calc(var(--head) + 1rem); }
+  .step { top: calc(100% + 0.75rem); right: 0; }
+  .count { display: none; }
+  .lang button { padding: 0 0.5625rem; }
+
+  .dock { padding: 0.5rem var(--right) calc(var(--foot) + 1rem) var(--left); display: grid; gap: 0.5rem; align-content: start; }
+  .balance { width: auto; display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; }
+  .lead-more { display: none; }
+  .balance .meter { margin: 0; }
+  .care { display: grid; grid-template-columns: auto auto auto; margin: 0; }
+  .care .btn { padding: 0 0.5rem; }
+
+  .drawer { top: auto; left: 0; right: 0; bottom: calc(var(--foot) + var(--dock)); width: auto; max-height: 50%; border-radius: var(--radius) var(--radius) 0 0; }
+  .drawer header { padding: 0.5rem 1rem 0 var(--edge); }
+  .drawer-body { padding: 0.5rem var(--edge) 1rem; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--edge) * -1) 1rem; padding: 0.5rem var(--edge); scrollbar-width: none; }
+  .tab { flex: none; }
+}
+
+@media (max-width: 760px) {
+  :root { --edge: 1rem; }
+}
+@media (max-width: 400px) {
+  .tools .btn, .care .btn, .lang button { font-size: var(--t1); }
+}
+@media (max-width: 360px) {
+  .hero h1 { font-size: var(--d3); }
+  .caption h2, .finale h2 { font-size: var(--d2); }
+  .hero p, .caption p, .finale p { font-size: var(--t2); }
+  .finale { padding-top: 2.5rem; }
+  .tools .btn { padding: 0 0.5rem; }
+  .tools .btn, .care .btn { white-space: normal; }
+  .to-top, .finale #mend { padding: 0 0.75rem; font-size: var(--t1); } /* между ними остаётся 24px */
+}
+
+/* Низкие экраны, например телефон в горизонтальном положении. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  :root { --dock-size: 3.75rem; }
+  body { font-size: var(--t2); }
+  .tools { top: calc(var(--head) + 0.75rem); }
+  .step { right: auto; left: 0; top: calc(100% + 0.5rem); } /* слева пусто на всех шагах, банка справа */
+  .to-top { right: max(1rem, env(safe-area-inset-right, 0px) + 0.5rem); bottom: calc(var(--foot) + 0.5rem); width: 2.75rem; padding: 0; }
+  .to-top span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* видна иконка, имя читает диктор */
+  .count { display: none; }
+  .hero, .caption, .finale { left: var(--left); right: auto; bottom: calc(var(--foot) + var(--dock) + 1rem); width: 34vw; padding: 0; background: none; }
+  .hero h1 { font-size: var(--d4); margin-bottom: 1rem; }
+  .caption h2, .finale h2 { font-size: var(--d3); }
+  .finale #mend { position: static; margin-top: 0.5rem; }
+  .dock { padding-top: 0.5rem; padding-bottom: calc(var(--foot) + 0.5rem); gap: 1rem; }
+  .balance { width: auto; }
+  .balance .lead, .balance .meter { display: none; }
+  .ring { top: calc(var(--head) + 3.75rem); left: auto; right: calc(var(--right) - 2rem); width: 8.5rem; }
+  .ring-back { display: block; }
+  .knot-name { display: none; }
+  .drawer { top: 4rem; max-height: calc(100% - 4rem - var(--foot) - var(--dock) - 0.5rem); }
+}
+
+/* Запасной вид без 3D: обычная страница с текстом. */
+.is-failed .track, .is-failed .stage { height: auto; position: static; }
+.is-failed .stage { padding: 3rem var(--edge); display: grid; gap: 3rem; background: none; }
+.is-failed :is(#scene, .leaders, .routes, .ring, .finale, .chain, .ui) { display: none; }
+.is-failed :is(.hero, .caption) { position: static; width: auto; max-width: 36rem; padding: 0; opacity: 1; background: none; }
+.is-failed .fail { display: grid; justify-items: start; gap: 1rem; order: -1; }
+
+.noscript { position: fixed; top: 1.5rem; left: var(--left); right: var(--right); }
+
+/* ---------- 404.html ---------- */
+.lost {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 2rem var(--right) calc(var(--foot) + 2rem) var(--left);
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem 6rem;
+}
+.lost svg { height: min(26rem, 48vh); stroke-width: 1.5; }
+.lost div { display: grid; justify-items: start; gap: 1rem; max-width: 26rem; }
+.lost h1 { font-size: var(--d4); }
+a.btn { display: inline-flex; align-items: center; margin-top: 0.5rem; text-decoration: none; }

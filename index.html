@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Тихая банка: что внутри закрытого мира?</title>
+  <meta name="description" content="Закрытая экосистема в банке держится на круговороте: песок, мох, жучки, грибы и снова песок. Пройди круг и сломай одно звено.">
+  <meta name="theme-color" content="#c6dcd3">
+  <!-- Картинке и адресу для соцсетей нужен полный адрес сайта: его подставляет build.mjs -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="Тихая банка">
+  <meta property="og:title" content="Тихая банка: что внутри закрытого мира?">
+  <meta property="og:description" content="Закрытая экосистема в банке держится на круговороте: песок, мох, жучки, грибы и снова песок. Пройди круг и сломай одно звено.">
+  <meta property="og:image" content="assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Стеклянная банка с мхом, грибами и жучками">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <!-- Цвет первого кадра сцены до загрузки стилей -->
+  <style>html { background: #c6dcd3; }</style>
+  <link rel="preload" href="assets/fonts/yanone-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/yanone-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/golos-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" href="models/terrarium.glb" as="fetch" crossorigin>
+  <link rel="preload" href="assets/draco/draco_decoder.wasm" as="fetch" crossorigin>
+  <link rel="preload" href="assets/draco/draco_wasm_wrapper.js" as="fetch" crossorigin>
+  <!-- Карту импортов нельзя вынести в файл. integrity: браузер не запустит модуль, если он изменился на CDN -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.7/index.js",
+      "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.7/ScrollTrigger.js"
+    },
+    "integrity": {
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js": "sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js": "sha384-Lq1Wl94so5JCKGDvezrdVMJhdeKQkwb8iwRo59QrPPd61CnrCJZLxYmFlQ8ZuOKR",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js": "sha384-JXQZO/R0iwDZEGdxk3JbWoAzs35LfUvP7bmWw71AII5McToVZHJhsRVwOzYs54th",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js": "sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js": "sha384-9ItPPH2vgKbkvgrqTKq7ptGYe+WuAnqlZtlqleJW4/CJjnM5R7C+efD6iS7ADPJ9",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js": "sha384-L+Ns9skCAqjab7aG8LH5VLknBCoENW7p37sOj39jnITwlWZFabWc29JwzgYf6ygy",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js": "sha384-JBzMcXwTgF2e9tw3AU4+jg+nVDdl7hTHlT0C5qZVa/1DUUe/KIm4L3e2jorIH28/",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js": "sha384-NLbvCtTvm5zjFCKW1mFWUjcnFLVOn258z3hKOAoYCXJ1DtQO54I+x5LPquFbIig+",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js": "sha384-gSqIFh8vMmp1veyOysIS3KPVUl/A5JPefYvW4b89OeYeW0bwkrjN7qcC1h0XJK/K",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js": "sha384-zetU6HhR/vTtgSvnS9DE+GQPZhVT/ZOSLa/1+DSM6rkM9hvBgQWr9bCEosZt93ch",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js": "sha384-SDM80tiGflO8UDV/QzR/mASjcc/+wF7KfRVFNHJUIPcTctwoPI8GoWVTlccZw7V4",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js": "sha384-kzVlcj2amFaRNIWZ5zE0PmIN+QTNWWvrgKk31S8N/7w0nf7Qq3xqxHRLbD2UPPSl",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js": "sha384-a6qrIDfNt1Ss7Z4VtgMalz9gq8H/Up3lSSf1Agc4HRaDMvNd9eP9k7DckAv5JxQF",
+      "https://cdn.jsdelivr.net/npm/gsap@3.12.7/index.js": "sha384-CXonANN5Q5Pae0kOCXGnbY2891Skh1oEA3KdyFrgl5A+9HbgTfL39dJzkIbDN/y8",
+      "https://cdn.jsdelivr.net/npm/gsap@3.12.7/gsap-core.js": "sha384-uK0BcM9WurU4u/bxMLNDwpTd9u74407LwnxcVKDrkX0UluJ5bNleTyRr1bw3rdLY",
+      "https://cdn.jsdelivr.net/npm/gsap@3.12.7/CSSPlugin.js": "sha384-V+nwaY6kfzL36L0yy7JyvbcKEF/gOzipYrbLzlXYF+B96rGsRv5sUda94FmjKz6b",
+      "https://cdn.jsdelivr.net/npm/gsap@3.12.7/ScrollTrigger.js": "sha384-CJBQph2xQkrHAo/niray1OK9wxN+0l8hHz6CVx+WYbrjI++Le0/gyqOHAGJ5cU2Q",
+      "https://cdn.jsdelivr.net/npm/gsap@3.12.7/Observer.js": "sha384-Oc96fWRY5rdZWErgsQwrVkAGYc+8nxnAUQ5I10T21AWIpV2GtuUIdnZUKDCtC5FM"
+    }
+  }
+  </script>
+  <!-- Модули качаются сразу, а не цепочкой друг за другом -->
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" integrity="sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js" integrity="sha384-Lq1Wl94so5JCKGDvezrdVMJhdeKQkwb8iwRo59QrPPd61CnrCJZLxYmFlQ8ZuOKR" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js" integrity="sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js" integrity="sha384-JXQZO/R0iwDZEGdxk3JbWoAzs35LfUvP7bmWw71AII5McToVZHJhsRVwOzYs54th" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js" integrity="sha384-9ItPPH2vgKbkvgrqTKq7ptGYe+WuAnqlZtlqleJW4/CJjnM5R7C+efD6iS7ADPJ9" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/gsap@3.12.7/index.js" integrity="sha384-CXonANN5Q5Pae0kOCXGnbY2891Skh1oEA3KdyFrgl5A+9HbgTfL39dJzkIbDN/y8" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/gsap@3.12.7/gsap-core.js" integrity="sha384-uK0BcM9WurU4u/bxMLNDwpTd9u74407LwnxcVKDrkX0UluJ5bNleTyRr1bw3rdLY" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/gsap@3.12.7/CSSPlugin.js" integrity="sha384-V+nwaY6kfzL36L0yy7JyvbcKEF/gOzipYrbLzlXYF+B96rGsRv5sUda94FmjKz6b" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/gsap@3.12.7/ScrollTrigger.js" integrity="sha384-CJBQph2xQkrHAo/niray1OK9wxN+0l8hHz6CVx+WYbrjI++Le0/gyqOHAGJ5cU2Q" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/gsap@3.12.7/Observer.js" integrity="sha384-Oc96fWRY5rdZWErgsQwrVkAGYc+8nxnAUQ5I10T21AWIpV2GtuUIdnZUKDCtC5FM" crossorigin>
+  <link rel="modulepreload" href="js/boot.js">
+  <link rel="modulepreload" href="js/main.js">
+  <link rel="modulepreload" href="js/texts.js">
+  <link rel="modulepreload" href="js/i18n.js">
+  <link rel="modulepreload" href="js/ecosystem.js">
+  <link rel="modulepreload" href="js/loader.js">
+  <link rel="modulepreload" href="js/view.js">
+  <link rel="modulepreload" href="js/scene.js">
+  <link rel="modulepreload" href="js/scroll.js">
+  <link rel="modulepreload" href="js/story.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/effects.js">
+  <link rel="modulepreload" href="js/materials.js">
+</head>
+<body class="is-loading">
+  <div class="loader" id="loader" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-label="loading">
+    <svg aria-hidden="true"></svg>
+    <p class="loader-name" data-i18n="intro"></p>
+    <div role="status">
+      <div class="loader-slow" id="loaderSlow" hidden>
+        <p data-i18n="slow"></p>
+        <button type="button" class="btn btn--main" data-retry data-i18n="retry"></button>
+      </div>
+    </div>
+  </div>
+
+  <main class="track" id="track">
+    <div class="stage" id="stage">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <svg class="leaders" id="leaders" aria-hidden="true"></svg>
+      <svg class="routes" id="routes" aria-hidden="true"></svg>
+      <svg class="ring" id="ring" viewBox="0 0 300 180" aria-hidden="true"></svg>
+
+      <header class="hero" id="hero">
+        <h1 data-i18n="heroTitle"></h1>
+        <p data-i18n="heroText"></p>
+      </header>
+
+      <section class="caption" data-anchor="sand">
+        <h2 data-i18n="sandTitle"></h2>
+        <p data-i18n="sandText"></p>
+      </section>
+
+      <section class="caption" data-anchor="moss">
+        <h2 data-i18n="mossTitle"></h2>
+        <p data-i18n="mossText"></p>
+      </section>
+
+      <section class="caption" data-anchor="beetles">
+        <h2 data-i18n="beetlesTitle"></h2>
+        <p data-i18n="beetlesText"></p>
+      </section>
+
+      <section class="caption" data-anchor="mushrooms">
+        <h2 data-i18n="mushroomsTitle"></h2>
+        <p data-i18n="mushroomsText"></p>
+      </section>
+
+      <section class="finale" id="finale">
+        <h2 data-i18n="finaleTitle"></h2>
+        <p id="finaleText" aria-live="polite"></p>
+        <button type="button" class="btn" id="again" data-i18n="again"></button>
+        <button type="button" class="btn" id="mend" data-i18n="mend" hidden></button>
+      </section>
+
+      <svg class="chain" id="chain" aria-hidden="true"></svg>
+
+      <i class="progress ui" id="progress" aria-hidden="true"></i>
+      <div class="tools ui">
+        <button type="button" class="btn" id="openCards" aria-expanded="false" aria-controls="drawer"><span data-i18n="cards"></span> <span class="count" id="cardCount"></span></button>
+        <button type="button" class="btn" id="openChain" aria-expanded="false" aria-controls="drawer" data-i18n="chain"></button>
+        <span class="step" id="step" aria-hidden="true"></span>
+        <div class="pair lang" role="group" data-i18n-label="language">
+          <button type="button" data-lang="ru" lang="ru" title="Русский">RU</button>
+          <button type="button" data-lang="en" lang="en" title="English">EN</button>
+        </div>
+      </div>
+
+      <section class="drawer ui" id="drawer" aria-labelledby="drawerTitle" hidden>
+        <header>
+          <h2 id="drawerTitle" tabindex="-1"></h2>
+          <button type="button" class="btn btn--icon" id="closeDrawer" data-i18n-label="close">
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div class="drawer-body" id="drawerBody"></div>
+      </section>
+
+      <button type="button" class="btn to-top ui" id="toTop">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 17V4M4 10l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="toTop"></span>
+      </button>
+
+      <div class="dock ui" id="dock">
+        <div class="balance" id="balance" data-state="stable">
+          <p><span class="lead"><span data-i18n="balance"></span> <span class="lead-more" data-i18n="ecosystem"></span></span> <strong id="balanceState"></strong></p>
+          <div class="meter" id="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" data-i18n-label="humidity"></div>
+        </div>
+        <div class="care" role="group" data-i18n-label="experiments">
+          <button type="button" class="btn btn--main" data-break="water" data-i18n="water"></button>
+          <button type="button" class="btn" data-break="beetles" data-i18n="noBeetles"></button>
+          <button type="button" class="btn" data-break="dry" data-i18n="dry"></button>
+        </div>
+      </div>
+
+      <div class="fail" role="alert">
+        <p data-i18n="failed"></p>
+        <button type="button" class="btn btn--main" data-retry data-i18n="retry"></button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Без JavaScript тексты из js/texts.js не подставить, поэтому эта строка живёт здесь -->
+  <noscript><style>:root{--bg:#c6dcd3}main,.loader{display:none}</style><p class="noscript">Чтобы увидеть банку, включи JavaScript. Turn on JavaScript to see the jar.</p></noscript>
+  <script type="module" src="js/boot.js"></script>
+  <script type="module" src="js/main.js" id="main"></script>
+</body>
+</html>

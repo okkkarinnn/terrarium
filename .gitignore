@@ -1,0 +1,25 @@
+# сборка
+dist/
+.netlify/
+
+# зависимости и кэш
+node_modules/
+__pycache__/
+
+# Blender
+*.blend1
+*.blend2
+
+# редакторы и инструменты
+.vscode/
+.idea/
+.claude/
+
+# система, временные файлы, секреты
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+.env*

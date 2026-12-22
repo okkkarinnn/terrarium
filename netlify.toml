@@ -1,0 +1,7 @@
+# Netlify сам запускает сборку и передаёт ей адрес сайта в переменной URL
+[build]
+  command = "node build.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
